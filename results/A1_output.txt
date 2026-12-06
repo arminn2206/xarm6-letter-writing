@@ -1,0 +1,64 @@
+A1_check_model
+  <a href="matlab:helpPopup('SerialLink')" style="font-weight:bold">SerialLink</a> with properties:
+
+            name: 'xArm6 + pen'
+         gravity: [3×1 double]
+            base: [1×1 SE3]
+            tool: [1×1 SE3]
+    manufacturer: ''
+         comment: ''
+         plotopt: []
+            fast: 0
+       interface: []
+       ikineType: []
+           trail: []
+           movie: []
+           delay: []
+            loop: []
+         model3d: []
+           faces: []
+          points: []
+       plotopt3d: []
+               n: 6
+           links: [1×6 Link]
+               T: []
+             mdh: 0
+          config: 'RRRRRR'
+          offset: [0 -1.3849 1.3849 0 0 0]
+            qlim: [6×2 double]
+               d: [0.2670 0 0 0.3425 0 0.0970]
+               a: [0 0.2895 0.0775 0 0.0760 0]
+           alpha: [-1.5708 0 -1.5708 1.5708 -1.5708 0]
+           theta: []
+
+
+Check 1: q = 0
+  flange  [mm]:  207.0000    0.0000  112.0000   (expected 207, 0, 112)
+  z axis      :    0.0000    0.0000   -1.0000   (expected 0, 0, -1)
+  pen tip [mm]:  207.0000    0.0000  -88.0000   (expected 207, 0, -88)
+  -> PASS
+
+Check 2: q = [0 0 0 pi pi/2 0]
+  flange  [mm]:  228.0000    0.0000  133.0000   (expected 228, 0, 133)
+  z axis      :    1.0000    0.0000   -0.0000   (expected 1, 0, 0 -> pen horizontal)
+  -> PASS
+
+Check 3: my_fkine vs toolbox fkine (norm of 4x4 difference, metres)
+   #   flange      pen tip     q [rad]
+   1   2.85e-16    2.85e-16    [-0.516  0.933 -3.110 -1.230 -0.988 -2.536 ]
+  -> PASS
+   2   2.58e-16    2.58e-16    [-1.952 -0.624 -1.800  0.241  0.320  1.152 ]
+  -> PASS
+   3   3.59e-16    3.59e-16    [-1.838  1.588 -3.020  1.060  0.311  0.365 ]
+  -> PASS
+   4   2.66e-16    2.66e-16    [-2.237 -1.236 -0.466  2.913 -0.188  1.196 ]
+  -> PASS
+   5   2.43e-16    2.43e-16    [ 2.341  1.657 -2.829 -2.867 -0.877  2.352 ]
+  -> PASS
+
+Check 4: pen tip - flange = L_pen * z_flange, same orientation
+  error [mm]: 0.00e+00
+  -> PASS
+
+ALL CHECKS PASSED
+diary off
