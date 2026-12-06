@@ -9,8 +9,11 @@
 %      at the writing home and at the 5 random poses
 %   3. tool relation: J_pen = [I -skew(r); 0 I] * J_flange, r = L_pen * z_flange
 %      (a point further out on the same rigid body)
+%
+% Writes: ../results/A2_output.txt
 
 clear; clc; close all;
+start_log('A2');                       % Command Window output -> results/A2_output.txt
 
 here = fileparts(mfilename('fullpath'));
 L_pen = 0.20;                                  % [m] NOMINAL
@@ -90,6 +93,7 @@ if allPass
 else
     fprintf('\nSOME CHECKS FAILED - do not continue to A3 before fixing them\n');
 end
+diary off
 
 %% local function
 function allPass = report(ok, allPass)

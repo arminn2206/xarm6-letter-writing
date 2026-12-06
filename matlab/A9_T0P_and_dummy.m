@@ -9,6 +9,7 @@
 %   ../traj/dummy.csv              test trajectory, 100 Hz, header row, units:
 %                                  t [s], q1..q6 [rad], qd1..qd6 [rad/s],
 %                                  pen [1 down / 0 up], x y z desired pen tip in {0} [m]
+%   ../results/A9_output.txt, ../results/A9_writing_home.png
 %
 % ASSUMPTIONS (nominal until the TA / Davud confirm, then replace T_0P):
 %   - paper lies on the robot's mounting surface (z0 = 0)
@@ -16,6 +17,7 @@
 %   - L_pen = 0.20 m (nominal; Davud measures it in D4)
 
 clear; clc; close all;
+start_log('A9');                       % Command Window output -> results/A9_output.txt
 
 here = fileparts(mfilename('fullpath'));      % ...\matlab
 root = fileparts(here);                        % repo root
@@ -168,6 +170,8 @@ quiver3(o_0P(1), o_0P(2), 0, R_0P(1,1)*0.08, R_0P(2,1)*0.08, 0, 0, 'm', 'LineWid
 quiver3(o_0P(1), o_0P(2), 0, R_0P(1,2)*0.08, R_0P(2,2)*0.08, 0, 0, 'c', 'LineWidth', 2);  % y_P
 title('Writing home, A4 sheet (black), dummy path 30 mm above (green)');
 legend('robot', 'pen', 'sheet', 'dummy path', 'Location', 'best');
+save_fig(gcf, 'A9_writing_home');
+diary off
 
 %% local functions
 function allPass = report(ok, allPass)

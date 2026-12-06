@@ -1,0 +1,24 @@
+T_0P (nominal) =
+         0    1.0000         0    0.3450
+   -1.0000         0         0    0.1485
+         0         0    1.0000         0
+         0         0         0    1.0000
+
+Writing home q [rad]:  -0.0000  0.2190 -0.8300 -0.0000  0.6110  0.0000
+  pen tip error 2.0e-08 mm, pen z axis = [-0.000 0.000 -1.000] (want 0 0 -1)
+  -> PASS
+
+Sheet check (144 poses): IK failures 0, max pos error 8.8e-08 mm,
+  min joint-limit margin 0.64 rad, min manipulability 0.0132 (home: 0.0248)
+  -> PASS
+
+Dummy trajectory: 651 samples, 6.50 s
+  max path error 8.8e-08 mm | within joint limits: 1
+  max |qd| 0.1038 rad/s (limit 1.0) | max |qdd| 0.1603 rad/s^2 (limit 10)
+  max |dq| between samples 1.04e-03 rad
+  -> PASS
+
+Wrote config/T_0P_nominal.csv, config/q_write_home.csv, traj/dummy.csv
+
+ALL CHECKS PASSED
+  saved results/A9_writing_home.png

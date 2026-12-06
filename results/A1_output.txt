@@ -1,4 +1,3 @@
-A1_check_model
   <a href="matlab:helpPopup('SerialLink')" style="font-weight:bold">SerialLink</a> with properties:
 
             name: 'xArm6 + pen'
@@ -61,4 +60,6 @@ Check 4: pen tip - flange = L_pen * z_flange, same orientation
   -> PASS
 
 ALL CHECKS PASSED
-diary off
+  saved results/A1_sketch_q0.png
+  saved results/A1_sketch_home.png
+  saved results/A1_toolbox_q0.png

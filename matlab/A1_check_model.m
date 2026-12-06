@@ -10,8 +10,12 @@
 %      flange and pen tip, difference norm should be ~1e-15
 %   4. tool check: pen tip - flange = L_pen * (flange z axis)
 %   5. pictures: own sketch and toolbox plot; teach window for exploring
+%
+% Writes: ../results/A1_output.txt, A1_sketch_q0.png, A1_sketch_home.png,
+%         A1_toolbox_q0.png
 
 clear; clc; close all;
+start_log('A1');                       % Command Window output -> results/A1_output.txt
 
 L_pen = 0.20;                           % [m] NOMINAL - replace with measured value (D4)
 [robot, xarm] = xarm6_model(L_pen);
@@ -86,13 +90,18 @@ end
 
 %% Check 5: pictures
 my_fkine(DH, q0, 1, robot.T_tool); title('own sketch, q = 0 (pen points down)');
+save_fig(gcf, 'A1_sketch_q0');
 my_fkine(DH, qh, 1, robot.T_tool); title('own sketch, home [0 0 0 \pi \pi/2 0]');
+save_fig(gcf, 'A1_sketch_home');
 
 figure;
 xarm.plot(q0);                                 % same pose as the first sketch
+save_fig(gcf, 'A1_toolbox_q0');
 % Explore by hand (uncomment): sliders show joints in degrees,
 % x y z of the PEN TIP (tool included) in metres.
 % xarm.teach(q0);
+
+diary off
 
 %% local function (MATLAB R2016b or newer)
 function allPass = report(ok, allPass)
