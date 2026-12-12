@@ -14,9 +14,10 @@ Each script saves its Command Window output and figures in `results/`.
 | `A2_check_jacobian` | Jacobian at the pen tip, checked 3 ways |
 | `A9_T0P_and_dummy` | nominal paper frame, writing home, dummy trajectory |
 | `A3_line_circle` | damped least squares IK: line, circle, reach failure |
+| `A4_ikine_baseline` | numerical IK baseline (toolbox `ikine`) vs damped least squares IK |
 
 ## Folders
-`matlab/` code · `results/` outputs and figures · `traj/` joint trajectories for ROS 2 (100 Hz CSV) · `config/` paper frame and writing home
+`matlab/` code · `results/` outputs and figures · `traj/` joint trajectories for ROS 2 (100 Hz CSV) · `config/` paper frame and writing home · `strokes/` letter demonstrations (normalised, letter height = 1) · `data/` UCI Character Trajectories source data (CC BY 4.0) · `splits.json` train/validation/test split
 
 ## Status of parameters
 `T_0P` and pen length (0.20 m) are **nominal** until measured in the lab. `traj/T1_line.csv` and `traj/T2_circle.csv` are for Gazebo only until `T_0P` is calibrated.

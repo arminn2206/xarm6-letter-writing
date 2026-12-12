@@ -1,0 +1,79 @@
+CPU: AMD Ryzen 7 7435HS
+MATLAB 24.2.0.2712019 (R2024b)
+
+===== T1_line =====
+                                            ikine     DLS (A3)
+  failures [samples]                           0           0
+  max position error [mm]               9.85e-08    1.72e-03
+  mean position error [mm]              1.46e-08    8.30e-04
+    pen down, max [mm]                  8.60e-08    1.45e-03
+  max orientation err [deg]             1.86e-09    4.43e-10
+  max |qd| [rad/s]                         0.208       0.208
+  max |qdd| [rad/s^2]                      0.485       0.485
+  max |dq| per sample [rad]             2.08e-03    2.08e-03
+  joint-limit violations                       0           0
+  min joint-limit margin [rad]              1.02        1.02
+  iterations per sample, mean               7.22         NaN
+  FK + Jacobian calls per sample            19.7        20.0
+  time/sample, toolbox, mean [ms]         11.731         NaN
+  time/sample, toolbox, max [ms]          20.611         NaN
+  time/sample, own code, mean [ms]         0.369       0.404
+  time/sample, own code, max [ms]          4.623         NaN
+  max |q_ikine - q_DLS| = 4.83e-06 rad
+  own-code copy vs toolbox ikine: 0 differing failure flags, max |dq| 9.71e-16 rad
+  converged on every sample, same branch as DLS, own-code copy identical:
+  -> PASS
+  saved results/A4_T1_line_compare.png
+
+===== T2_circle =====
+                                            ikine     DLS (A3)
+  failures [samples]                           0           0
+  max position error [mm]               9.55e-08    2.04e-03
+  mean position error [mm]              1.90e-08    9.38e-04
+    pen down, max [mm]                  9.55e-08    2.04e-03
+  max orientation err [deg]             3.34e-09    1.01e-11
+  max |qd| [rad/s]                         0.316       0.316
+  max |qdd| [rad/s^2]                      0.843       0.843
+  max |dq| per sample [rad]             3.16e-03    3.16e-03
+  joint-limit violations                       0           0
+  min joint-limit margin [rad]              0.87        0.87
+  iterations per sample, mean               8.14         NaN
+  FK + Jacobian calls per sample            22.4        20.0
+  time/sample, toolbox, mean [ms]         13.401         NaN
+  time/sample, toolbox, max [ms]          20.591         NaN
+  time/sample, own code, mean [ms]         0.526       0.462
+  time/sample, own code, max [ms]          3.280         NaN
+  max |q_ikine - q_DLS| = 8.42e-06 rad
+  own-code copy vs toolbox ikine: 0 differing failure flags, max |dq| 1.05e-15 rad
+  converged on every sample, same branch as DLS, own-code copy identical:
+  -> PASS
+  saved results/A4_T2_circle_compare.png
+
+===== F1_reach =====
+                                            ikine     DLS (A3)
+  failures [samples]                         244           0
+  max position error [mm]               5.36e+01    4.21e+01
+  mean position error [mm]              2.08e+01    1.77e+01
+    pen down, max [mm]                  4.44e+01    4.04e+01
+  max orientation err [deg]             1.84e-09    7.29e-01
+  max |qd| [rad/s]                         5.089       3.666
+  max |qdd| [rad/s^2]                    254.457      98.951
+  max |dq| per sample [rad]             6.16e-02    3.95e-02
+  joint-limit violations                       0           0
+  min joint-limit margin [rad]              0.44        0.38
+  iterations per sample, mean              82.50         NaN
+  FK + Jacobian calls per sample           246.5        20.0
+  time/sample, toolbox, mean [ms]        155.295         NaN
+  time/sample, toolbox, max [ms]        1029.978         NaN
+  time/sample, own code, mean [ms]         6.128       0.422
+  time/sample, own code, max [ms]         40.902         NaN
+  max |q_ikine - q_DLS| = 6.47e-02 rad
+  own-code copy vs toolbox ikine: 0 differing failure flags, max |dq| 3.55e-15 rad
+  expected failure reproduced (ikine does not converge past the reach limit),
+  own-code copy identical:
+  -> PASS
+  saved results/A4_F1_reach_compare.png
+
+Wrote results/A4_summary.csv (CPU: AMD Ryzen 7 7435HS)
+
+ALL CHECKS PASSED
