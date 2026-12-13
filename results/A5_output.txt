@@ -1,0 +1,122 @@
+Data (splits.json, whole recordings per split):
+  a: train 120, validation 26, test 25
+  c: train 99, validation 21, test 22
+  o: train 99, validation 21, test 21
+
+===== Part 1: checks of the DMP code =====
+C1 no forcing term: distance to the goal at t = tau = 6.36e-05 (expected ~1e-4)
+  -> PASS
+C2 one demonstration, K = 100: RMS distance between the DMP and the demo,
+   compared at the same normalised time (first 20 training demos per letter)
+   a: median 0.0090, max 0.0152 letter heights
+   c: median 0.0048, max 0.0103 letter heights
+   o: median 0.0102, max 0.0245 letter heights
+  -> PASS
+
+===== Part 2: number of basis functions K (validation split) =====
+Shape error = mean distance after arc-length resampling, mean over demos,
+in mm for a 40 mm letter. Rule: smallest K within 1% of the best validation error.
+  a  K:          5    10    15    20    25    30    40    50    60    80   100
+     train:  14.28 11.12  8.17  6.87  6.31  6.06  5.88  5.83  5.81  5.80  5.80 mm
+     valid:  14.25 11.15  8.36  7.20  6.72  6.53  6.41  6.38  6.38  6.39  6.39 mm   -> K = 40 (6.41 mm; best 6.38 mm at K = 60)
+  c  K:          5    10    15    20    25    30    40    50    60    80   100
+     train:  14.60 10.32  7.35  6.04  5.56  5.35  5.20  5.15  5.13  5.12  5.11 mm
+     valid:  15.28 11.27  8.68  7.61  7.27  7.15  7.08  7.06  7.06  7.06  7.07 mm   -> K = 40 (7.08 mm; best 7.06 mm at K = 60)
+  o  K:          5    10    15    20    25    30    40    50    60    80   100
+     train:  15.92 14.58 12.27 11.17 10.73 10.53 10.34 10.26 10.22 10.18 10.16 mm
+     valid:  16.04 14.24 11.30  9.88  9.29  9.00  8.73  8.60  8.54  8.47  8.45 mm   -> K = 80 (8.47 mm; best 8.45 mm at K = 100)
+
+C3 the DMP learned from all training demos vs their average shape at the
+   same normalised time (the model is linear, so they should nearly agree)
+   a: mean 0.0221, max 0.0496 letter heights
+   c: mean 0.0130, max 0.0290 letter heights
+   o: mean 0.0073, max 0.0232 letter heights
+  -> PASS
+
+===== Part 3: validation error vs number of training demos (K as chosen) =====
+5 different subsets per size (consecutive blocks of the shuffled training list)
+  a  n:          1      2      5     10     20     50    120
+     mean:    7.26   6.96   6.65   6.48   6.52   6.43   6.41 mm
+     worst:   7.91   7.48   7.22   6.66   6.75   6.63   6.41 mm
+  c  n:          1      2      5     10     20     50     99
+     mean:    9.37   8.48   7.82   7.31   7.19   7.12   7.08 mm
+     worst:  12.37  10.12   8.73   7.57   7.73   7.44   7.08 mm
+  o  n:          1      2      5     10     20     50     99
+     mean:   11.97   9.36   9.55   9.08   8.72   8.54   8.47 mm
+     worst:  14.35  10.46  11.64  10.73   9.23   8.90   8.47 mm
+
+===== Part 4: test split (not used for any choice) =====
+  a: K = 40, 120 training demos, duration 0.652 s
+     test shape error: mean 5.90 mm, worst 19.17 mm (for a 40 mm letter)
+     time to generate the letter: 0.90 ms
+  c: K = 40, 99 training demos, duration 0.425 s
+     test shape error: mean 6.26 mm, worst 38.76 mm (for a 40 mm letter)
+     time to generate the letter: 0.55 ms
+  o: K = 80, 99 training demos, duration 0.564 s
+     test shape error: mean 9.05 mm, worst 45.41 mm (for a 40 mm letter)
+     time to generate the letter: 0.96 ms
+  (The error includes the writer's own variation: every test demo differs
+   from the average letter. A6 compares the same numbers with direct replay.)
+
+===== Part 5: F3, textbook DMP form (forcing term times (g - y0)) =====
+  a: test error textbook 11.64 mm vs ours 5.90 mm (x 2.0), start-to-goal x +0.50, y +0.13
+  c: test error textbook 17.18 mm vs ours 6.26 mm (x 2.7), start-to-goal x +0.14, y -0.40
+  o: test error textbook 16.15 mm vs ours 9.05 mm (x 1.8), start-to-goal x -0.13, y -0.67
+  one o (uci_o_087), x start-to-goal -0.0013, asked to end at the average goal (x -0.1348):
+     x shape multiplied by 101 in the textbook form; letter width: demo 0.51,
+     textbook 50.16, ours 0.57 letter heights
+  expected failure of the textbook form reproduced:
+  -> PASS
+
+===== Part 6: G3, speed 0.5x / 1x / 2x (tau = T / speed) =====
+  a:  0.5x: 1.30 s, peak  198 mm/s, path differs by 0.15 mm |  1.0x: 0.65 s, peak  399 mm/s, path differs by 0.00 mm |  2.0x: 0.33 s, peak  807 mm/s, path differs by 0.30 mm |
+  c:  0.5x: 0.85 s, peak  222 mm/s, path differs by 0.11 mm |  1.0x: 0.42 s, peak  445 mm/s, path differs by 0.00 mm |  2.0x: 0.21 s, peak  896 mm/s, path differs by 0.25 mm |
+  o:  0.5x: 1.13 s, peak  176 mm/s, path differs by 0.11 mm |  1.0x: 0.56 s, peak  354 mm/s, path differs by 0.00 mm |  2.0x: 0.28 s, peak  714 mm/s, path differs by 0.24 mm |
+  (largest difference from the 1x path, 40 mm letter. In continuous time the
+   path is identical; the 1 ms sampling and the Euler step cause the rest.)
+  -> PASS
+
+===== Part 7: placement (3 positions x 3 scales) and pen-up transits =====
+  all 27 letters lie inside the A4 sheet:
+  -> PASS
+  multi-stroke test on strokes/A_001.csv (synthetic demo, 1 recording):
+     3 strokes, 5.78 s; finite-difference vs given velocity: max 3.6e-03 m/s;
+     largest velocity change in one 1 ms step: 0.0219 m/s (no jumps)
+  -> PASS
+
+===== Part 8: end-to-end, learned letter -> damped least squares IK =====
+
+  --- o_centre_40mm ---
+  max |qd| 1.635 rad/s, max |qdd| 36.38 rad/s^2 (limits 1, 10): tau x 1.00 -> x 2.10
+  duration 3.18 s (tau x 2.10), 3185 IK steps, 0.035 ms per step
+  position error  max 3.19e-03 mm   mean 6.79e-04 mm   (pen down: max 1.43e-03 mm)
+  orientation err max 1.69e-09 deg
+  max |qd| 0.776 rad/s (limit 1.0) | within joint limits: 1 (margin 0.94 rad)
+  max |dq| between 100 Hz samples 7.75e-03 rad | manipulability min 0.0222 | damping max 0.000
+  max |qdd| 8.27 rad/s^2 (100 Hz differences; limit 10)
+  -> PASS
+  saved results/A5_o_centre_40mm_path.png
+  saved results/A5_o_centre_40mm_joints.png
+
+  --- A001_centre_40mm ---
+  max |qd| 1.540 rad/s, max |qdd| 68.35 rad/s^2 (limits 1, 10): tau x 1.00 -> x 2.88
+  duration 6.91 s (tau x 2.88), 6908 IK steps, 0.033 ms per step
+  position error  max 4.47e-03 mm   mean 9.72e-04 mm   (pen down: max 7.03e-04 mm)
+  orientation err max 1.11e-09 deg
+  max |qd| 0.524 rad/s (limit 1.0) | within joint limits: 1 (margin 0.95 rad)
+  max |dq| between 100 Hz samples 5.17e-03 rad | manipulability min 0.0223 | damping max 0.000
+  max |qdd| 8.94 rad/s^2 (100 Hz differences; limit 10)
+  -> PASS
+  saved results/A5_A001_centre_40mm_path.png
+  saved results/A5_A001_centre_40mm_joints.png
+  saved results/A5_K_curve.png
+  saved results/A5_n_curve.png
+  saved results/A5_learned_letters.png
+  saved results/A5_F3_textbook.png
+  saved results/A5_speed.png
+  saved results/A5_grid.png
+  saved results/A5_A001_path.png
+
+  saved results/A5_summary.csv (errors in mm for a 40 mm letter)
+
+ALL CHECKS PASSED

@@ -15,6 +15,7 @@ Each script saves its Command Window output and figures in `results/`.
 | `A9_T0P_and_dummy` | nominal paper frame, writing home, dummy trajectory |
 | `A3_line_circle` | damped least squares IK: line, circle, reach failure |
 | `A4_ikine_baseline` | numerical IK baseline (toolbox `ikine`) vs damped least squares IK |
+| `A5_dmp_learning` | DMP learning (own code) of UCI a, c, o: K chosen on validation, test shape error, textbook-form failure, speed, placement, pen-up transits, end-to-end IK |
 
 ## Folders
 `matlab/` code · `results/` outputs and figures · `traj/` joint trajectories for ROS 2 (100 Hz CSV) · `config/` paper frame and writing home · `strokes/` letter demonstrations (normalised, letter height = 1) · `data/` UCI Character Trajectories source data (CC BY 4.0) · `splits.json` train/validation/test split

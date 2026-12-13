@@ -7,4 +7,5 @@ A2_check_jacobian   % Jacobian
 A9_T0P_and_dummy    % nominal paper frame, writing home, dummy trajectory
 A3_line_circle      % damped least squares IK: line, circle, reach failure
 A4_ikine_baseline   % numerical IK baseline (toolbox ikine) vs damped least squares
+A5_dmp_learning     % DMP learning of a, c, o; K on validation, test error, placement, end-to-end
 fprintf('\nrun_all finished: see the results, traj and config folders.\n');
