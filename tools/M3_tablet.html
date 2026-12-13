@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · Handwriting recorder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#18354a;font:17px system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:24px;margin:0 0 12px}
+nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit;padding:10px;border:1px solid #adbec9;border-radius:8px;color:inherit;background:white}
+button:disabled{opacity:.48}input{width:85px}#save{background:#00695c;color:white}
+canvas{touch-action:none;display:block;width:min(100%,60vh);aspect-ratio:1;margin:12px auto;background:white;border-radius:10px;box-shadow:0 1px 6px #16314a22}
+p{margin:10px 0}small{display:block;margin-top:12px}#message{font-weight:600;color:#00695c}
+</style>
+<main>
+<h1>M3 · Handwriting recorder</h1>
+<nav><label>Letter <select id="letter"></select></label><label>File number <input type="number" id="number" min="1" max="999" value="2"></label></nav>
+<p id="hint"></p>
+<canvas width="1000" height="1000" aria-label="Draw from the green dot to the orange square"></canvas>
+<footer><button id="undo">Undo</button><button id="clear">Clear</button><button id="save">Download CSV</button></footer>
+<p id="message" role="status">Start at the green dot and lift at the orange square.</p>
+<small>Reserve A_001 for the example. Check the file number against the project before drawing. After downloading, check your file and tap Clear to begin the next recording.</small>
+</main>
+<script>
+const element = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const picker = element('letter');
+const serial = element('number');
+const message = element('message');
+const vertical = [250,170,250,830,'Vertical down'];
+const topBar = [250,170,750,170,'Top bar right'];
+const middle = [250,500,750,500,'Middle bar right'];
+const routes = {
+ A:[[250,830,500,170,'Left leg up'],[500,170,750,830,'Right leg down'],[360,540,640,540,'Crossbar right']],
+ E:[vertical,topBar,middle,[250,830,750,830,'Bottom bar right']],
+ F:[vertical,topBar,middle],
+ H:[vertical,[750,170,750,830,'Right vertical down'],[250,500,750,500,'Crossbar right']],
+ K:[vertical,[750,170,250,500,'Upper right to middle left'],[250,500,750,830,'Middle left to lower right']],
+ T:[topBar,[500,170,500,830,'Vertical down']]
+};
+for (const key of Object.keys(routes)) picker.add(new Option(key,key));
+const next = {};
+let strokes = [];
+let active = null;
+let points = [];
+let downloaded = false;
+function plan(){return routes[picker.value]}
+function redraw(){
+ ctx.clearRect(0,0,1000,1000);
+ ctx.lineCap='round';
+ const n=strokes.length;
+ for (const [i,[x,y,u,v]] of plan().entries()){
+  if(i<n) continue;
+  ctx.strokeStyle=i===n?'#238981':'#d4dfe5';
+  ctx.setLineDash([13,13]);
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(u,v);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ if(n<plan().length){
+  const [x,y,u,v,label]=plan()[n];
+  ctx.fillStyle='#19a363';
+  ctx.beginPath();
+  ctx.arc(x,y,17,0,2*Math.PI);
+  ctx.fill();
+  ctx.fillStyle='#ed792b';
+  ctx.fillRect(u-16,v-16,32,32);
+  element('hint').textContent='Stroke '+(n+1)+' of '+plan().length+' · '+label;
+ } else element('hint').textContent='Review your letter and download the CSV.';
+ ctx.lineWidth=7;
+ ctx.strokeStyle='#163d59';
+ for (const line of [...strokes,points]){
+  ctx.beginPath();
+  for(const p of line) ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+ }
+ picker.disabled=!!n || active!==null;
+ element('save').disabled=n!==plan().length;
+ element('undo').disabled=!n || active!==null;
+}
+function position(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:1000*(e.clientX-r.left)/r.width,y:1000*(e.clientY-r.top)/r.height,t:e.timeStamp/1000};
+}
+function cancel(text){
+ active=null;
+ points=[];
+ message.textContent=text;
+ redraw();
+}
+canvas.onpointerdown=e=>{
+ if(active!==null || !e.isPrimary || e.button!==0 || strokes.length===plan().length) return;
+ const p=position(e);
+ const [x,y]=plan()[strokes.length];
+ if(Math.hypot(p.x-x,p.y-y)>150){
+  message.textContent='Start closer to the green dot.';
+  return;
+ }
+ canvas.setPointerCapture(e.pointerId);
+ active=e.pointerId;
+ points=[p];
+ message.textContent='Draw to the orange square.';
+ redraw();
+};
+canvas.onpointermove=e=>{
+ if(e.pointerId!==active) return;
+ const p=position(e);
+ if(Math.min(p.x,p.y)<0 || Math.max(p.x,p.y)>1000) return cancel('Stay inside the canvas. Repeat the stroke.');
+ const last=points[points.length-1];
+ if(p.t>last.t && (last.x!==p.x || last.y!==p.y)){
+  points.push(p);
+  redraw();
+ }
+};
+canvas.onpointercancel=e=>{if(active===e.pointerId) cancel('Interrupted. Repeat this stroke.')};
+canvas.onpointerup=e=>{
+ if(e.pointerId!==active) return;
+ const [x,y,u,v]=plan()[strokes.length];
+ const last=points[points.length-1];
+ const dx=last.x-points[0].x, dy=last.y-points[0].y;
+ const dot=dx*(u-x)+dy*(v-y);
+ const length=Math.hypot(u-x,v-y);
+ const release=e.timeStamp/1000;
+ if(points.length<3 || release<=last.t || Math.hypot(last.x-u,last.y-v)>150 ||
+    dot<0.4*length*length || dot<0.7*length*Math.hypot(dx,dy)){
+  return cancel('Repeat the stroke more slowly from green to orange.');
+ }
+ points.push({x:last.x,y:last.y,t:release,up:true});
+ strokes.push(points);
+ downloaded=false;
+ cancel(strokes.length===plan().length?'Ready to save.':'Stroke accepted. Start at the next green dot.');
+};
+function newLetter(){
+ strokes=[];
+ downloaded=false;
+ serial.value=next[picker.value] || (picker.value==='A'?2:1);
+ cancel('Start at the green dot and lift at the orange square.');
+}
+picker.onchange=newLetter;
+element('clear').onclick=()=>{
+ if(strokes.length && !downloaded && !confirm('Discard the current drawing?')) return;
+ if(!downloaded) next[picker.value]=Number(serial.value);
+ newLetter();
+};
+element('undo').onclick=()=>{
+ strokes.pop();
+ downloaded=false;
+ cancel('Repeat the highlighted stroke.');
+};
+element('save').onclick=()=>{
+ const id=Number(serial.value);
+ if(!Number.isInteger(id) || id<1 || id>999 || (picker.value==='A' && id===1)){
+  message.textContent='Choose an unused file number from 1 to 999. A starts at 2.';
+  return;
+ }
+ const all=strokes.flat();
+ if(all.some((p,i)=>i>0 && p.t<=all[i-1].t)){
+  message.textContent='Timing error. Clear and record again.';
+  return;
+ }
+ const minX=Math.min(...all.map(p=>p.x));
+ const bottom=Math.max(...all.map(p=>p.y));
+ const height=bottom-Math.min(...all.map(p=>p.y));
+ const csv=['t,x,y,pen,stroke'];
+ strokes.forEach((line,i)=>{
+  for(const p of line) csv.push([p.t-all[0].t,(p.x-minX)/height,(bottom-p.y)/height,p.up?0:1,p.up?0:i+1].join(','));
+ });
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv.join('\n')+'\n'],{type:'text/csv'}));
+ link.download=picker.value+'_'+String(id).padStart(3,'0')+'.csv';
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ next[picker.value]=id+1;
+ downloaded=true;
+ message.textContent='Check Downloads for '+link.download+'. Then tap Clear.';
+};
+redraw();
+</script>
+</html>
