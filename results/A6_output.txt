@@ -1,0 +1,86 @@
+DMP models from A5: K = 40 (a), 40 (c), 80 (o)
+
+===== Part 1: checks =====
+R1 replay passes through every recorded point and both end points: max error 3.5e-18
+  -> PASS
+R2 LDLJ of a minimum-jerk motion (T = 1.0 s, size 1): -5.314 (analytic -5.322)
+R2 LDLJ of a minimum-jerk motion (T = 0.3 s, size 5): -5.295 (analytic -5.322)
+  -> PASS
+R3 DTW of a path with itself: 0.0e+00 (must be 0)
+  -> PASS
+
+===== Part 2: replayed demonstration (chosen on the validation split) =====
+  a: uci_a_165, validation error 6.41 mm (median of all 120 training demos 7.84 mm)
+  c: uci_c_136, validation error 6.23 mm (median of all 99 training demos 8.04 mm)
+  o: uci_o_094, validation error 8.12 mm (median of all 99 training demos 11.02 mm)
+
+===== Part 3: test split, mm for a 40 mm letter =====
+Shape error = mean distance after arc-length resampling (as A5); DTW = second view.
+  a (25 test demos)
+     DMP:    shape mean  5.90, worst 19.17 | DTW  2.90
+     replay: shape mean  5.54, worst 20.00 | DTW  2.87
+     per test demo: DMP closer in 10, replay closer in 15 (two-sided sign test p = 0.42)
+     any single training demo as replay: median 7.10, best 5.11; the DMP beats 84% of them
+  c (22 test demos)
+     DMP:    shape mean  6.26, worst 38.76 | DTW  3.14
+     replay: shape mean  6.76, worst 32.64 | DTW  3.05
+     per test demo: DMP closer in 11, replay closer in 11 (two-sided sign test p = 1.00)
+     any single training demo as replay: median 7.89, best 6.22; the DMP beats 99% of them
+  o (21 test demos)
+     DMP:    shape mean  9.05, worst 45.41 | DTW  5.04
+     replay: shape mean  8.72, worst 54.83 | DTW  4.40
+     per test demo: DMP closer in 9, replay closer in 12 (two-sided sign test p = 0.66)
+     any single training demo as replay: median 10.89, best 7.85; the DMP beats 72% of them
+R3b DTW is never larger than the arc-length shape error (as it must be):
+  -> PASS
+
+===== Part 4: smoothness, log dimensionless jerk (higher = smoother) =====
+  a: DMP -10.16 | replay -11.03 | test demos median -11.33 (range -11.86 to -10.55)
+  c: DMP -8.38 | replay -9.42 | test demos median -9.00 (range -10.26 to -8.73)
+  o: DMP -9.84 | replay -10.41 | test demos median -10.32 (range -11.03 to -10.06)
+
+===== Part 5: repeatability, 5 disjoint training subsets =====
+Each subset: a DMP fitted on it, and its own replay demo chosen on validation.
+Spread = mean shape error between the 5 letters, over all pairs (mm, 40 mm letter).
+  a: 24 demos per subset | DMP 2.09 mm | replay 3.13 mm
+  c: 19 demos per subset | DMP 1.49 mm | replay 2.58 mm
+  o: 19 demos per subset | DMP 3.44 mm | replay 3.15 mm
+
+===== Part 6: speed 0.5x / 1x / 2x through damped least squares IK =====
+Letter 40 mm high at the paper centre, NO slow-down. k = factor by which
+the letter would have to be slowed down to respect 1 rad/s and 10 rad/s^2
+(k <= 1: feasible as it is).
+  a DMP    0.5x: max |qd|  0.87 rad/s, max |qdd|   10.1 rad/s^2 -> k = 1.005 too fast | pen speed at pen-down   1, before lift 117 mm/s | pen-down IK error 0.001 mm
+  a DMP    1.0x: max |qd|  1.75 rad/s, max |qdd|   40.3 rad/s^2 -> k = 2.006 too fast | pen speed at pen-down   4, before lift 234 mm/s | pen-down IK error 0.005 mm
+  a DMP    2.0x: max |qd|  3.52 rad/s, max |qdd|  159.5 rad/s^2 -> k = 3.994 too fast | pen speed at pen-down  17, before lift 467 mm/s | pen-down IK error 0.019 mm
+  a replay 0.5x: max |qd|  0.78 rad/s, max |qdd|   34.6 rad/s^2 -> k = 1.861 too fast | pen speed at pen-down  23, before lift  96 mm/s | pen-down IK error 0.027 mm
+  a replay 1.0x: max |qd|  1.57 rad/s, max |qdd|   86.3 rad/s^2 -> k = 2.938 too fast | pen speed at pen-down  47, before lift 195 mm/s | pen-down IK error 0.099 mm
+  a replay 2.0x: max |qd|  3.16 rad/s, max |qdd|  177.4 rad/s^2 -> k = 4.212 too fast | pen speed at pen-down 100, before lift 399 mm/s | pen-down IK error 0.311 mm
+  c DMP    0.5x: max |qd|  0.68 rad/s, max |qdd|    6.3 rad/s^2 -> k = 0.796 feasible | pen speed at pen-down   2, before lift  60 mm/s | pen-down IK error 0.002 mm
+  c DMP    1.0x: max |qd|  1.36 rad/s, max |qdd|   25.2 rad/s^2 -> k = 1.587 too fast | pen speed at pen-down   6, before lift 122 mm/s | pen-down IK error 0.006 mm
+  c DMP    2.0x: max |qd|  2.73 rad/s, max |qdd|   97.3 rad/s^2 -> k = 3.119 too fast | pen speed at pen-down  25, before lift 237 mm/s | pen-down IK error 0.019 mm
+  c replay 0.5x: max |qd|  0.50 rad/s, max |qdd|   17.8 rad/s^2 -> k = 1.332 too fast | pen speed at pen-down  18, before lift  72 mm/s | pen-down IK error 0.017 mm
+  c replay 1.0x: max |qd|  0.99 rad/s, max |qdd|   45.0 rad/s^2 -> k = 2.120 too fast | pen speed at pen-down  37, before lift 145 mm/s | pen-down IK error 0.059 mm
+  c replay 2.0x: max |qd|  1.99 rad/s, max |qdd|   92.5 rad/s^2 -> k = 3.041 too fast | pen speed at pen-down  78, before lift 299 mm/s | pen-down IK error 0.202 mm
+  o DMP    0.5x: max |qd|  0.82 rad/s, max |qdd|    9.1 rad/s^2 -> k = 0.956 feasible | pen speed at pen-down   2, before lift  68 mm/s | pen-down IK error 0.002 mm
+  o DMP    1.0x: max |qd|  1.64 rad/s, max |qdd|   36.4 rad/s^2 -> k = 1.907 too fast | pen speed at pen-down   7, before lift 138 mm/s | pen-down IK error 0.006 mm
+  o DMP    2.0x: max |qd|  3.28 rad/s, max |qdd|  145.8 rad/s^2 -> k = 3.818 too fast | pen speed at pen-down  27, before lift 275 mm/s | pen-down IK error 0.019 mm
+  o replay 0.5x: max |qd|  0.75 rad/s, max |qdd|   19.5 rad/s^2 -> k = 1.396 too fast | pen speed at pen-down  24, before lift  61 mm/s | pen-down IK error 0.023 mm
+  o replay 1.0x: max |qd|  1.50 rad/s, max |qdd|   39.5 rad/s^2 -> k = 1.988 too fast | pen speed at pen-down  48, before lift 124 mm/s | pen-down IK error 0.086 mm
+  o replay 2.0x: max |qd|  3.01 rad/s, max |qdd|  144.9 rad/s^2 -> k = 3.807 too fast | pen speed at pen-down 102, before lift 255 mm/s | pen-down IK error 0.283 mm
+  (The replayed demonstrations start and end while the pen moves; the DMP
+   starts at rest and slows down while the pen lifts, see A5.)
+
+===== Part 7: time to generate one letter (1 ms samples) =====
+  a: DMP 0.92 ms, replay 0.27 ms
+  c: DMP 0.56 ms, replay 0.20 ms
+  o: DMP 0.93 ms, replay 0.22 ms
+
+  saved results/A6_results.mat and results/A6_summary.csv
+  saved results/A6_shape_test.png
+  saved results/A6_letters.png
+  saved results/A6_smoothness.png
+  saved results/A6_repeatability.png
+  saved results/A6_speed.png
+
+ALL CHECKS PASSED
